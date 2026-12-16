@@ -179,19 +179,22 @@ const SB='https://awlbablwksjkkfrddaaz.supabase.co', KEY='sb_publishable_SXcxLO9
 async function api(path,body){const r=await fetch(SB+'/rest/v1/'+path,{method:body?'POST':'GET',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});
   const t=await r.text();if(!r.ok){let m='Erreur';try{m=JSON.parse(t).message||m}catch(_){}throw new Error(m)}return t?JSON.parse(t):null}
 const rpc=(f,b)=>api('rpc/'+f,b||{});
-// Tâches récurrentes (d = jour 0=dim … 6=sam ; w = parité de semaine ISO pour « une semaine sur deux »)
+// Tâches récurrentes (d = jour(s) 0=dim … 6=sam ; first = 1er du mois ; months = mois 0-11 ; w = parité de semaine ISO pour « une semaine sur deux »)
 const TASKS=[
  {k:'fumee',d:3,l:'Contrôler les liquides fumées'},
  {k:'stock',d:3,l:'Contrôler le stock biscuits/bonbons'},
  {k:'check-escape',d:3,w:0,l:'Check général Escape Game : vérifier la casse, resserrer les vis, signaler les bugs'},
  {k:'check-action',d:3,w:1,l:'Check général Action Game : vérifier la casse, resserrer les vis, signaler les bugs'},
- {k:'frigo',d:5,l:'Remplir le frigo'},
+ {k:'aimants',d:3,first:1,l:'Resserrer les aimants des portes'},
+ {k:'chaises',d:3,first:1,months:[0,3,6,9],l:'Resserrer les vis des chaises de la taverne'},
+ {k:'chaudrons',d:4,l:'Remplir les chaudrons d’eau (env. 3 cm au-dessus des buses noires)'},
+ {k:'frigo',d:[5,0],l:'Remplir le frigo'},
  {k:'balai',d:0,l:'Donner un coup de balai dans la taverne'}];
 const TASK_START=new Date(2026,11,15);
 function isoWeek(d){const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));const n=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-n);const y=new Date(Date.UTC(t.getUTCFullYear(),0,1));return Math.ceil(((t-y)/864e5+1)/7)}
 function pendingTasks(){const out=[];const today=new Date();today.setHours(0,0,0,0);
   for(let d=new Date(TASK_START);d<=today;d.setDate(d.getDate()+1)){const day=dKey(d);
-    for(const t of TASKS){if(t.d!==d.getDay())continue;if(t.w!=null&&Math.floor(Math.round((d-new Date(2026,11,14))/864e5)/7)%2!==t.w)continue;
+    for(const t of TASKS){if(![].concat(t.d).includes(d.getDay()))continue;if(t.first&&d.getDate()>7)continue;if(t.months&&!t.months.includes(d.getMonth()))continue;if(t.w!=null&&Math.floor(Math.round((d-new Date(2026,11,14))/864e5)/7)%2!==t.w)continue;
       const id=day+'-'+t.k;const doc=taskDocs[id];if(doc&&doc.done)continue;
       out.push({id,day,k:t.k,l:t.l,late:day!==dKey(today),doc})}}
   return out}
