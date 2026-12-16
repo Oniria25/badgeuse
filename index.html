@@ -189,6 +189,7 @@ const TASKS=[
  {k:'chaises',d:3,first:1,months:[0,3,6,9],l:'Resserrer les vis des chaises de la taverne'},
  {k:'chaudrons',d:4,l:'Remplir les chaudrons d’eau (env. 3 cm au-dessus des buses noires)'},
  {k:'frigo',d:[5,0],l:'Remplir le frigo'},
+ {k:'flyers',d:5,l:'Remplir les présentoirs à flyers'},
  {k:'balai',d:0,l:'Donner un coup de balai dans la taverne'}];
 const TASK_START=new Date(2026,11,15);
 function isoWeek(d){const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));const n=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-n);const y=new Date(Date.UTC(t.getUTCFullYear(),0,1));return Math.ceil(((t-y)/864e5+1)/7)}
