@@ -51,6 +51,10 @@ header h1{font-size:clamp(24px,4vw,36px)}
 <main id="kiosk">
   <p class="lead">Touche ton nom pour badger.</p>
   <div id="grid"><p style="color:var(--mute)">Chargement…</p></div>
+  <section id="todo" style="margin-top:28px">
+    <h2 style="font-size:24px;margin-bottom:10px">Tâches à faire</h2>
+    <ul class="tl" id="todoList"></ul>
+  </section>
   <div id="status"></div>
 </main>
 
@@ -251,7 +255,9 @@ function state(empId){
 }
 
 // Kiosque
-function renderGrid(){
+function renderTodo(){const el=$('todoList');if(!el)return;const p=pendingTasks();
+  el.innerHTML=p.length?p.map(t=>`<li>${esc(t.l)}${t.late?`<small>Reporté du ${esc(dayFr(t.day))}</small>`:''}</li>`).join(''):'<li style="color:var(--ok)">Tout est fait pour aujourd’hui.</li>'}
+function renderGrid(){renderTodo();
   const act=emps.filter(e=>e.active!==false).sort((a,b)=>a.name.localeCompare(b.name));
   if(!act.length){$('grid').innerHTML='<p style="color:var(--mute)">Aucun employé. Ajoute-les dans Admin.</p>';return}
   $('grid').innerHTML=act.map(e=>{const s=state(e.id);
