@@ -2,6 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
+<meta name="build" content="1798560813">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Badgeuse World of Magic</title>
 <meta name="claude:search" content="Badgeuse virtuelle pour tablette : chaque employé touche son nom, badge son arrivée (avec un rappel des tâches du jour), sa pause, sa reprise ou son départ en cochant les tâches faites. Une vue admin protégée par code montre les heures par période de paie, les alertes et permet de corriger les pointages. Aussi appelée pointeuse, timbreuse ou time clock.">
@@ -417,6 +418,10 @@ async function load(){if(loading){again=true;return}loading=true;
   catch(_){$('status').textContent='Pas de connexion internet — les badges ne sont pas enregistrés.'}
   loading=false;if(again){again=false;load()}}
 load();setInterval(load,20000);
+// Mise à jour automatique de la page quand une nouvelle version est publiée
+const BUILD=document.querySelector('meta[name=build]').content;
+setInterval(async()=>{try{const h=await fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text());const m=h.match(/name="build" content="(\d+)"/);
+  if(m&&m[1]!==BUILD&&document.querySelectorAll('.modal:not(.hide)').length===0&&mode==='kiosk')location.replace(location.pathname+'?v='+m[1])}catch(_){}},120000);
 }
 </script>
 </body>
