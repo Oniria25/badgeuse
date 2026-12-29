@@ -92,6 +92,9 @@ header h1{font-size:clamp(24px,4vw,36px)}
 #taskOk,#cmtOk{position:sticky;bottom:-26px;box-shadow:0 -18px 18px var(--panel)}
 @media(min-width:700px){.tl{grid-template-columns:1fr 1fr}}
 .tl li{font-size:16px;padding:10px 12px}
+.todo{cursor:pointer;display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap}.todo small{flex-basis:100%;padding-left:38px}
+.todo .ck{width:26px;height:26px;border:2px solid var(--ok);border-radius:6px;flex:none}
+.todo:active{background:#14321f}
 .tl{list-style:none;padding:0;margin:14px 0;display:grid;gap:10px}
 .tl li{background:#0b1220;border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:18px}
 .tl li small{display:block;color:var(--warn);font-size:13px}
@@ -103,6 +106,15 @@ header h1{font-size:clamp(24px,4vw,36px)}
     <h2>Rappel tâches du jour</h2>
     <ul class="tl" id="taskList"></ul>
     <button class="b-in" id="taskOk" style="width:100%;height:64px;font-size:20px">Compris</button>
+  </div>
+</div>
+<div id="whoModal" class="modal hide" role="dialog" aria-modal="true">
+  <div class="card">
+    <h2 style="font-size:24px">Tâche faite</h2>
+    <p id="whoTask" style="color:var(--mute);margin:6px 0 4px"></p>
+    <p style="margin:0 0 6px">Qui l’a faite ?</p>
+    <div class="acts" id="whoList"></div>
+    <button class="cancel" id="whoCancel">Annuler</button>
   </div>
 </div>
 <div id="toast" class="hide"></div>
@@ -256,7 +268,14 @@ function state(empId){
 
 // Kiosque
 function renderTodo(){const el=$('todoList');if(!el)return;const p=pendingTasks();
-  el.innerHTML=p.length?p.map(t=>`<li>${esc(t.l)}${t.late?`<small>Reporté du ${esc(dayFr(t.day))}</small>`:''}</li>`).join(''):'<li style="color:var(--ok)">Tout est fait pour aujourd’hui.</li>'}
+  el.innerHTML=p.length?p.map(t=>`<li class="todo" data-tid="${esc(t.id)}" role="button" tabindex="0"><span class="ck"></span>${esc(t.l)}${t.late?`<small>Reporté du ${esc(dayFr(t.day))}</small>`:''}</li>`).join(''):'<li style="color:var(--ok)">Tout est fait pour aujourd’hui.</li>'}
+let whoTask=null;
+$('todoList').addEventListener('click',e=>{const li=e.target.closest('.todo');if(!li)return;const t=pendingTasks().find(x=>x.id===li.dataset.tid);if(!t)return;whoTask=t;
+  $('whoTask').textContent=t.l;const here=emps.filter(x=>x.active!==false&&state(x.id).st!=='out');const list=(here.length?here:emps.filter(x=>x.active!==false));
+  $('whoList').innerHTML=list.map(x=>`<button class="b-in" data-who="${esc(x.id)}">${esc(x.name)}</button>`).join('');$('whoModal').classList.remove('hide')});
+$('whoCancel').onclick=()=>{$('whoModal').classList.add('hide');whoTask=null};
+$('whoList').addEventListener('click',async e=>{const b=e.target.closest('[data-who]');if(!b||!whoTask)return;const emp=emps.find(x=>x.id===b.dataset.who);const t=whoTask;
+  $('whoModal').classList.add('hide');whoTask=null;await saveTasks('task_done',[t],emp?emp.name:'');toast('Merci '+(emp?emp.name:'')+' — tâche validée')});
 function renderGrid(){renderTodo();
   const act=emps.filter(e=>e.active!==false).sort((a,b)=>a.name.localeCompare(b.name));
   if(!act.length){$('grid').innerHTML='<p style="color:var(--mute)">Aucun employé. Ajoute-les dans Admin.</p>';return}
