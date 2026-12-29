@@ -210,6 +210,7 @@ const TASKS=[
  {k:'check-action',d:3,w:1,l:'Check général Action Game : vérifier la casse, resserrer les vis, signaler les bugs'},
  {k:'aimants',d:4,first:1,l:'Resserrer les aimants des portes'},
  {k:'chaises',d:3,first:1,months:[0,3,6,9],l:'Resserrer les vis des chaises de la taverne'},
+ {k:'poignees',d:4,nth:3,l:'Resserrer les vis des poignées de portes'},
  {k:'chaudrons',d:4,l:'Remplir les chaudrons d’eau (env. 3 cm au-dessus des buses noires)'},
  {k:'frigo',d:[5,0],l:'Remplir le frigo'},
  {k:'flyers',d:5,l:'Remplir les présentoirs à flyers'},
@@ -218,7 +219,7 @@ const TASK_START=new Date(2026,11,25);
 function isoWeek(d){const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));const n=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-n);const y=new Date(Date.UTC(t.getUTCFullYear(),0,1));return Math.ceil(((t-y)/864e5+1)/7)}
 function pendingTasks(){const out=[];const today=new Date();today.setHours(0,0,0,0);
   for(let d=new Date(TASK_START);d<=today;d.setDate(d.getDate()+1)){const day=dKey(d);
-    for(const t of TASKS){if(![].concat(t.d).includes(d.getDay()))continue;if(t.first&&d.getDate()>7)continue;if(t.months&&!t.months.includes(d.getMonth()))continue;if(t.w!=null&&Math.floor(Math.round((d-new Date(2026,11,14))/864e5)/7)%2!==t.w)continue;
+    for(const t of TASKS){if(![].concat(t.d).includes(d.getDay()))continue;if(t.first&&d.getDate()>7)continue;if(t.nth&&Math.ceil(d.getDate()/7)!==t.nth)continue;if(t.months&&!t.months.includes(d.getMonth()))continue;if(t.w!=null&&Math.floor(Math.round((d-new Date(2026,11,14))/864e5)/7)%2!==t.w)continue;
       const id=day+'-'+t.k;const doc=taskDocs[id];if(doc&&doc.done)continue;
       out.push({id,day,k:t.k,l:t.l,late:day!==dKey(today),doc})}}
   return out}
